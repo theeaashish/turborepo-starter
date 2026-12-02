@@ -58,3 +58,5 @@ The Release workflow runs on demand from the default branch. For version pull re
 ### Dependency updates
 
 [Dependabot](.github/dependabot.yml) checks for Bun dependency and GitHub Actions updates weekly. It groups minor and patch releases by ecosystem and opens separate pull requests for major upgrades. The usual PR checks run on these updates. Review the dependency and `bun.lock` diff before merging, and use `bun audit` to check the Bun lockfile for known advisories.
+
+Dependabot keeps TypeScript on the supported 6.0 line and `@types/node` on the Node 24 line. Update those limits when upgrading the lint tooling or the pinned Node runtime.

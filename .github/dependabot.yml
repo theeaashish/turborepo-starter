@@ -9,6 +9,13 @@ updates:
       bun-minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # Match the TypeScript range supported by typescript-eslint.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Keep the declarations aligned with the Node 24 runtime.
+      - dependency-name: "@types/node"
+        versions: [">=25.0.0"]
 
   - package-ecosystem: github-actions
     directory: /
