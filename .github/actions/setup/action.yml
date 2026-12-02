@@ -1,18 +1,22 @@
 name: Setup
-description: Setup Node.js, pnpm, and install dependencies
+description: Install the pinned Bun and Node versions and restore workspace dependencies
 
 runs:
   using: composite
   steps:
-    - name: Install pnpm
-      uses: pnpm/action-setup@v4
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2.2.0
       with:
-        node-version: 20
-        cache: pnpm
+        bun-version-file: package.json
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
 
     - name: Install dependencies
-      run: pnpm install --frozen-lockfile
       shell: bash
+      run: bun install --frozen-lockfile
+      env:
+        HUSKY: "0"

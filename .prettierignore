@@ -9,15 +9,15 @@ out
 dist
 build
 .turbo
+coverage
+next-env.d.ts
 
 # Generated files
 **/generated/**
 *.generated.*
 
 # Lock files
-pnpm-lock.yaml
-package-lock.json
-yarn.lock
+bun.lock
 
 # Logs
 *.log

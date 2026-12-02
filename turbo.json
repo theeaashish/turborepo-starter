@@ -5,42 +5,63 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "^db:generate"],
-      "inputs": ["$TURBO_DEFAULT$"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/.env"],
       "env": ["DATABASE_URL", "NEXT_PUBLIC_API_URL"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "next-env.d.ts", "dist/**"]
     },
     "lint": {
       "dependsOn": ["^lint"],
-      "inputs": ["$TURBO_DEFAULT$"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/eslint-config/*.js"]
     },
-    "format": {
-      "inputs": ["$TURBO_DEFAULT$"]
+    "lint:fix": {
+      "cache": false
+    },
+    "format": {},
+    "format:fix": {
+      "cache": false
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
-      "inputs": ["$TURBO_DEFAULT$"]
+      "dependsOn": ["^typecheck", "db:generate", "^db:generate"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/typescript/*.json"]
     },
     "dev": {
+      "dependsOn": ["^db:generate"],
+      "passThroughEnv": ["DATABASE_URL", "NEXT_PUBLIC_API_URL"],
       "cache": false,
       "persistent": true
     },
     "db:generate": {
-      "cache": true,
-      "inputs": ["prisma/schema.prisma"],
+      "inputs": ["prisma/**/*.prisma", "prisma.config.ts"],
       "outputs": ["src/generated/**"]
     },
+    "db:migrate": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:deploy": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
     "db:push": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:studio": {
-      "cache": false
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:smoke": {
+      "dependsOn": ["db:generate"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "test": {
-      "dependsOn": ["^db:generate"],
-      "inputs": ["$TURBO_DEFAULT$", "**/*.test.*", "**/*.spec.*"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/vitest-config/*.ts"]
     },
-    "clean": {
-      "cache": false
+    "test:coverage": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/vitest-config/*.ts"],
+      "outputs": ["coverage/**"]
     }
   }
 }

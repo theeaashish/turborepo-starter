@@ -3,34 +3,35 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint src --config eslint.config.mjs",
-    "lint:fix": "eslint src --config eslint.config.mjs --fix",
-    "format": "prettier --check .",
-    "format:fix": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "dev": "NODE_ENV=development bun --bun run next dev",
+    "build": "NODE_ENV=production bun --bun run next build",
+    "start": "NODE_ENV=production bun --bun run next start",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check --ignore-path ../../.prettierignore .",
+    "format:fix": "prettier --write --ignore-path ../../.prettierignore .",
+    "typecheck": "bun --bun run next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@repo/database": "workspace:*",
     "@repo/env": "workspace:*",
     "@repo/ui": "workspace:*",
-    "next": "^16.2.7",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "geist": "^1.9.2",
+    "next": "16.4.6",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "^4.3.0",
+    "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "catalog:",
     "prettier": "catalog:",
-    "tailwindcss": "^4.3.0",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }
 }

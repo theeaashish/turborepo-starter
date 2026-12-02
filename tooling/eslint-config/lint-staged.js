@@ -1,56 +1,39 @@
-import { execSync } from "node:child_process";
-import { resolve, relative, dirname } from "node:path";
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 
-const files = process.argv.slice(2);
+const groups = new Map();
 
-if (files.length === 0) {
-  process.exit(0);
+for (const file of process.argv.slice(2)) {
+  const absolutePath = resolve(file);
+  let directory = dirname(absolutePath);
+
+  while (
+    dirname(directory) !== directory &&
+    !existsSync(resolve(directory, "package.json"))
+  ) {
+    directory = dirname(directory);
+  }
+
+  const files = groups.get(directory) ?? [];
+  files.push(relative(directory, absolutePath));
+  groups.set(directory, files);
 }
 
-const groups = {};
+for (const [directory, files] of groups) {
+  const hasConfig = ["js", "mjs", "cjs"].some((extension) =>
+    existsSync(resolve(directory, `eslint.config.${extension}`))
+  );
 
-for (const file of files) {
-  let dir = dirname(resolve(file));
-  while (dir !== "/" && !existsSync(resolve(dir, "package.json"))) {
-    dir = dirname(dir);
-  }
+  if (!hasConfig) continue;
 
-  if (dir === "/") {
-    continue;
-  }
-
-  if (!groups[dir]) {
-    groups[dir] = [];
-  }
-
-  groups[dir].push(relative(dir, resolve(file)));
-}
-
-let failed = false;
-
-for (const [dir, pkgFiles] of Object.entries(groups)) {
-  const hasConfig =
-    existsSync(resolve(dir, "eslint.config.js")) ||
-    existsSync(resolve(dir, "eslint.config.mjs")) ||
-    existsSync(resolve(dir, "eslint.config.cjs"));
-
-  if (!hasConfig) {
-    continue;
-  }
-
-  const filesArgs = pkgFiles.map((f) => `"${f}"`).join(" ");
   try {
-    console.log(`Running eslint in ${relative(process.cwd(), dir)}...`);
-    execSync(`pnpm eslint --fix ${filesArgs}`, {
-      cwd: dir,
+    execFileSync("bun", ["run", "eslint", "--fix", "--", ...files], {
+      cwd: directory,
       stdio: "inherit",
     });
-  } catch {
-    failed = true;
+  } catch (error) {
+    if (error.status == null) console.error(error.message);
+    process.exitCode = 1;
   }
-}
-
-if (failed) {
-  process.exit(1);
 }

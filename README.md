@@ -1,145 +1,60 @@
-# 🚀 Ultimate Turborepo Starter Kit
+# Turborepo Starter
 
-Welcome to the **Ultimate Turborepo Starter Kit**! This monorepo is designed to provide a scalable, high-performance foundation for your next big project. It comes pre-configured with the latest technologies and best practices.
+A Bun workspace with a Next.js app, shared React components, Prisma and PostgreSQL, and reusable ESLint, Prettier, TypeScript, and Vitest configuration.
 
-## 📦 What's Inside?
+## Start a project
 
-This starter kit includes a powerful combination of tools and configurations:
+Install Bun 1.4.5 and the Node.js version in `.node-version`. Next.js and Prisma run on Bun. Tooling that uses Node, including Vitest’s V8 coverage provider, uses the pinned Node version. Install Docker with Compose for the local PostgreSQL service.
 
-### 🏗️ Apps & Packages
-
-- **`apps/web`**: A [Next.js 16](https://nextjs.org/) application (App Router) with Tailwind CSS v4 and Biome.
-- **`packages/ui`**: A shared React component library using **Shadcn UI** primitives and Tailwind CSS.
-- **`packages/database`**: A type-safe database client using **Prisma 7** and PostgreSQL.
-- **`tooling/typescript`**: Shared `tsconfig.json` configurations.
-- **`tooling/eslint-config`**: Shared ESLint configurations.
-- **`tooling/prettier-config`**: Shared Prettier configurations.
-
-### 🛠️ Tech Stack
-
-- **Monorepo Manager**: [Turborepo](https://turbo.build/) (v2)
-- **Package Manager**: [pnpm](https://pnpm.io/)
-- **Framework**: [Next.js](https://nextjs.org/)
-- **Database ORM**: [Prisma](https://www.prisma.io/) (v7)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
-- **Linting & Formatting**: [Biome](https://biomejs.dev/) & [ESLint](https://eslint.org/)
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js**: >= 20.x
-- **pnpm**: >= 9.x
-- **PostgreSQL**: Running locally or via a provider (e.g., Neon, Supabase).
-
-### 1️⃣ Installation
-
-Clone the repository and install dependencies:
+From the repository root:
 
 ```bash
-git clone https://github.com/theeaashish/turborepo-starter.git
-cd turborepo-starter
-pnpm install
+cp .env.example .env
+bun run setup
+docker compose up -d --wait postgres
+bun run db:migrate
+bun run dev
 ```
 
-### 2️⃣ Environment Setup
+Open [localhost:3000](http://localhost:3000). The example database credentials are for the loopback-only Compose service. Set `DATABASE_URL` in the root `.env` for local development, or export it in the deployment environment. If you change `POSTGRES_PORT`, update the port in `DATABASE_URL` too. Redis is available as an optional Compose service.
 
-Create a `.env` file in `packages/database`:
+If your existing database was initialized with `db:push`, follow [Prisma’s baselining procedure](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/baselining) before applying the initial migration.
 
-```bash
-# packages/database/.env
-DATABASE_URL="postgresql://user:password@localhost:5432/mydb"
-```
+## Commands
 
-### 3️⃣ Database Setup
+| Command                                  | Purpose                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| `bun run setup`                          | Install the locked dependencies and generate Prisma Client.               |
+| `bun run dev`                            | Start the development server.                                             |
+| `bun run build`                          | Build the application for production.                                     |
+| `bun run --filter web start`             | Serve the production build.                                               |
+| `bun run lint` / `bun run lint:fix`      | Check or fix workspace code with ESLint.                                  |
+| `bun run lint:ws`                        | Check workspace manifests with Sherif.                                    |
+| `bun run format` / `bun run format:fix`  | Check or format the repository with Prettier.                             |
+| `bun run typecheck`                      | Generate Next.js route types and check TypeScript.                        |
+| `bun run test` / `bun run test:coverage` | Run Vitest, optionally with coverage.                                     |
+| `bun run db:migrate`                     | Apply and create migrations against the local development database.       |
+| `bun run db:deploy`                      | Apply checked-in migrations against the configured database.              |
+| `bun run db:generate`                    | Regenerate Prisma Client from the schema.                                 |
+| `bun run db:push` / `bun run db:studio`  | Prototype schema changes or open Prisma Studio.                           |
+| `bun run db:smoke`                       | Verify the configured database has the migrated User table.               |
+| `bun run clean`                          | Remove ignored dependency directories and Turbo caches.                   |
+| `bun run clean:workspaces`               | Remove ignored dependency directories and Turbo caches inside workspaces. |
 
-Generate the Prisma client:
+## Shared code
 
-```bash
-pnpm db:generate
-```
+- `apps/web` contains the Next.js App Router application.
+- `packages/database` contains the Prisma schema, migrations, and PostgreSQL client. Import `prisma` from `@repo/database` in server code.
+- `packages/env` holds environment schemas and validators.
+- `packages/ui` exports shared components and Tailwind styles. Import `Button` from `@repo/ui/components/ui/button`. To add a shadcn component, run `bun run --filter @repo/ui ui:add <component>`.
+- `tooling` contains the shared configuration packages.
 
-### 4️⃣ Run Development Server
+## GitHub workflows
 
-Start the development server for all apps:
+CI runs workspace linting, formatting, type checking, Vitest coverage, and a PostgreSQL migration and query check. Run `bun run build` locally or in your deployment pipeline.
 
-```bash
-pnpm dev
-```
+The Release workflow runs on demand from the default branch. For version pull requests, allow GitHub Actions to create pull requests in repository settings. Publishing requires a public package, an `NPM_TOKEN` repository secret for npmjs.org, and the **publish** input. Set the Changesets `baseBranch` to match the repository’s default branch if you rename it.
 
-The web app will be available at `http://localhost:3000`.
+### Dependency updates
 
----
-
-## 📜 Scripts & Commands
-
-| Command            | Description                                                              |
-| :----------------- | :----------------------------------------------------------------------- |
-| `pnpm dev`         | Start the development server for all apps.                               |
-| `pnpm build`       | Build all apps and packages.                                             |
-| `pnpm lint`        | Run linting across the monorepo.                                         |
-| `pnpm format`      | Format code using Prettier/Biome.                                        |
-| `pnpm check-types` | Run TypeScript type checking.                                            |
-| `pnpm db:generate` | Generate Prisma client (run in `packages/database` or root with filter). |
-| `pnpm clean`       | Clean `node_modules` and `.turbo` caches.                                |
-
----
-
-## 🏗️ Project Structure
-
-```
-.
-├── apps
-│   └── web                 # Next.js application
-├── packages
-│   ├── database            # Prisma schema and client
-│   └── ui                  # Shared UI components
-├── tooling
-│   ├── eslint-config       # Shared ESLint configs
-│   ├── prettier-config     # Shared Prettier configs
-│   └── typescript          # Shared TS configs
-├── turbo.json              # Turborepo pipeline config
-└── package.json            # Root scripts and dependencies
-```
-
-## 💡 Best Practices
-
-### Caching
-
-Turborepo caches the output of your tasks (`build`, `lint`, etc.). If you run a task again without changing inputs, it will replay the output instantly.
-
-### Pipelines
-
-The `turbo.json` file defines the task pipeline. Tasks like `build` depend on their dependencies being built first (`^build`).
-
-### Database
-
-The `database` package exports a singleton `prisma` instance. Import it in your apps like this:
-
-```ts
-import { prisma } from "@repo/database";
-```
-
-### UI Components
-
-The `ui` package exports shared components. Import them like this:
-
-```tsx
-import { Button } from "@repo/ui/components/ui/button";
-```
-
----
-
-## 🤝 Contributing
-
-1.  Fork the repository.
-2.  Create a new branch (`git checkout -b feature/amazing-feature`).
-3.  Commit your changes (`git commit -m 'Add some amazing feature'`).
-4.  Push to the branch (`git push origin feature/amazing-feature`).
-5.  Open a Pull Request.
-
----
-
-Made with ❤️ by Aashish Joshi
+[Dependabot](.github/dependabot.yml) checks for Bun dependency and GitHub Actions updates weekly. It groups minor and patch releases by ecosystem and opens separate pull requests for major upgrades. The usual PR checks run on these updates. Review the dependency and `bun.lock` diff before merging, and use `bun audit` to check the Bun lockfile for known advisories.

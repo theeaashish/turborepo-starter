@@ -1,5 +1,6 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { getDbEnv } from "@repo/env";
-import { PrismaClient } from "./generated/client";
+import { PrismaClient } from "./generated/client/client";
 
 const env = getDbEnv();
 
@@ -10,6 +11,7 @@ const globalForPrisma = globalThis as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
+    adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
     log:
       env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });

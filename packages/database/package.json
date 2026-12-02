@@ -10,32 +10,35 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio",
-    "db:migrate": "prisma migrate dev",
-    "build": "prisma generate",
-    "lint": "eslint src --config eslint.config.mjs",
-    "lint:fix": "eslint src --config eslint.config.mjs --fix",
-    "format": "prettier --check .",
-    "format:fix": "prettier --write .",
-    "typecheck": "prisma generate && tsc --noEmit"
+    "db:generate": "bun --bun run prisma generate",
+    "db:push": "bun --bun run prisma db push",
+    "db:studio": "bun --bun run prisma studio",
+    "db:migrate": "bun --bun run prisma migrate dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check --ignore-path ../../.prettierignore .",
+    "format:fix": "prettier --write --ignore-path ../../.prettierignore .",
+    "typecheck": "tsc --noEmit",
+    "db:deploy": "bun --bun run prisma migrate deploy",
+    "db:smoke": "bun scripts/smoke.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "^7.8.0",
-    "@repo/env": "workspace:*"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@repo/env": "workspace:*",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
-    "dotenv": "^16.5.0",
+    "dotenv": "^18.0.10",
     "eslint": "catalog:",
     "prettier": "catalog:",
-    "prisma": "^7.8.0",
+    "prisma": "7.10.1",
     "typescript": "catalog:"
   }
 }

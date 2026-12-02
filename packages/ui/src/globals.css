@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Define your theme variables directly in CSS */
 @theme {
@@ -32,12 +35,7 @@
   --color-card-foreground: var(--card-foreground);
 }
 
-/* Utility for animations (Shadcn uses tailwindcss-animate). 
-  In v4, we can often use native CSS or import a compatibility layer.
-  For now, we add the base utilities.
-*/
-
-@layer utilities {
+@layer base {
   /* Standard Shadcn CSS Variables */
   :root {
     --background: oklch(1 0 0);

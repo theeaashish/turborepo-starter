@@ -3,45 +3,71 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "clean": "git clean -xdf node_modules",
-    "clean:workspaces": "turbo run clean",
-    "db:generate": "turbo -F @repo/database db:generate",
-    "db:migrate": "turbo -F @repo/database db:migrate",
-    "db:push": "turbo -F @repo/database db:push",
-    "db:studio": "turbo -F @repo/database db:studio",
-    "dev": "turbo watch dev --continue",
-    "dev:next": "turbo watch dev -F web...",
-    "format": "turbo run format --continue",
-    "format:fix": "turbo run format --continue -- --write",
+    "clean": "git clean -fXd -- node_modules .turbo ':(glob)**/node_modules' ':(glob)**/.turbo'",
+    "clean:workspaces": "git clean -fXd -- ':(glob)apps/*/node_modules' ':(glob)packages/*/node_modules' ':(glob)tooling/*/node_modules' ':(glob)apps/*/.turbo' ':(glob)packages/*/.turbo' ':(glob)tooling/*/.turbo'",
+    "db:generate": "turbo run db:generate --filter=@repo/database",
+    "db:migrate": "turbo run db:migrate --filter=@repo/database",
+    "db:deploy": "turbo run db:deploy --filter=@repo/database",
+    "db:push": "turbo run db:push --filter=@repo/database",
+    "db:studio": "turbo run db:studio --filter=@repo/database",
+    "db:smoke": "turbo run db:smoke --filter=@repo/database",
+    "dev": "turbo run dev",
+    "dev:next": "turbo run dev --filter=web",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
     "lint": "turbo run lint --continue",
-    "lint:fix": "turbo run lint --continue -- --fix",
-    "lint:ws": "pnpm dlx sherif@latest",
-    "setup": "pnpm install && pnpm db:generate",
+    "lint:fix": "turbo run lint:fix --continue",
+    "lint:ws": "sherif",
+    "setup": "bun install --frozen-lockfile && bun run db:generate",
     "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
     "typecheck": "turbo run typecheck",
-    "postinstall": "pnpm db:generate && pnpm lint:ws",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.8",
+    "@changesets/cli": "^3.1.0",
     "@repo/prettier-config": "workspace:*",
     "husky": "^9.1.7",
-    "lint-staged": "^17.0.7",
+    "lint-staged": "^17.6.3",
     "prettier": "catalog:",
-    "turbo": "^2.9.17",
+    "sherif": "1.13.0",
+    "turbo": "^2.11.13",
     "typescript": "catalog:"
   },
   "prettier": "@repo/prettier-config",
-  "packageManager": "pnpm@9.15.0",
+  "packageManager": "bun@1.4.5",
   "engines": {
-    "node": ">=20.0.0"
+    "bun": ">=1.4.5 <2",
+    "node": ">=24.15.0 <25"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
-      "node tooling/eslint-config/lint-staged.js"
-    ],
-    "*.{json,md,yaml,yml}": [
+    "*.{ts,tsx,js,jsx,mjs,mts,cjs,cts}": [
+      "bun tooling/eslint-config/lint-staged.js",
       "prettier --write"
-    ]
+    ],
+    "*.{json,jsonc,md,yaml,yml,css}": "prettier --write"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tooling/*"
+  ],
+  "catalog": {
+    "typescript": "6.0.3",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "zod": "^4.6.7",
+    "jsdom": "^31.0.1",
+    "vitest": "5.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

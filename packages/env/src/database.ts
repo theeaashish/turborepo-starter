@@ -2,7 +2,7 @@ import { z } from "zod";
 import { sharedEnvSchema } from "./shared";
 
 export const dbEnvSchema = sharedEnvSchema.extend({
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }),
 });
 
 export type DbEnv = z.infer<typeof dbEnvSchema>;

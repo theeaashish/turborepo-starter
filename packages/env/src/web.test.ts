@@ -6,18 +6,14 @@ describe("getWebEnv", () => {
     vi.resetModules();
   });
 
-  it("returns default NODE_ENV when not set", async () => {
+  it("rejects an empty NODE_ENV", async () => {
     vi.stubEnv("NODE_ENV", "");
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "");
     const { getWebEnv } = await import("./web");
-    // Empty string is not a valid enum value, so zod default doesn't apply.
-    // When NODE_ENV is truly undefined (not set), default kicks in.
     expect(() => getWebEnv()).toThrow();
   });
 
   it("defaults NODE_ENV to development when undefined", async () => {
-    // Don't stub NODE_ENV at all - let it be undefined
-    delete process.env.NODE_ENV;
+    vi.stubEnv("NODE_ENV", undefined);
     const { getWebEnv } = await import("./web");
     const env = getWebEnv();
     expect(env.NODE_ENV).toBe("development");
