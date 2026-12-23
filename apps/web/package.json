@@ -16,8 +16,8 @@
     "@repo/database": "workspace:*",
     "@repo/env": "workspace:*",
     "@repo/ui": "workspace:*",
-    "geist": "^1.9.2",
-    "next": "16.4.6",
+    "geist": "^1.10.0",
+    "next": "16.5.3",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
