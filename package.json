@@ -25,13 +25,13 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@repo/prettier-config": "workspace:*",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "prettier": "catalog:",
     "sherif": "1.13.0",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.17",
     "typescript": "catalog:"
   },
   "prettier": "@repo/prettier-config",
@@ -54,15 +54,15 @@
   ],
   "catalog": {
     "typescript": "6.0.3",
-    "@types/node": "^24.19.4",
-    "eslint": "^10.16.0",
-    "prettier": "^3.10.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "zod": "^4.6.7",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "vitest": "5.1.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
     "@tailwindcss/postcss": "4.3.5"
