@@ -41,7 +41,7 @@ jobs:
           printf 'NPM_CONFIG_USERCONFIG=%s\n' "$RUNNER_TEMP/npmrc" >> "$GITHUB_ENV"
 
       - name: Run Changesets
-        uses: changesets/action@v2.1.2
+        uses: changesets/action@v2.2.0
         with:
           version-script: bun run changeset version
           publish-script: ${{ inputs.publish && 'bun run changeset publish' || '' }}
